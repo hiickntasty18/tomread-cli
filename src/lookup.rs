@@ -34,3 +34,28 @@ pub fn resolve<'a>(root: &'a Value, path: &str) -> Result<&'a Value, String> {
     }
     Ok(cursor)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::parser::parse;
+
+    #[test]
+    fn finds_nested_key() {
+        let doc = parse("[archive.owner]\nteam = \"storage\"\n").unwrap();
+        let value = resolve(&doc, "archive.owner.team").unwrap();
+        assert_eq!(value.render(), "\"storage\"");
+    }
+
+    #[test]
+    fn indexes_into_arrays() {
+        let doc = parse("parts = [\"a\", \"b\"]\n").unwrap();
+        assert_eq!(resolve(&doc, "parts.1").unwrap().render(), "\"b\"");
+    }
+
+    #[test]
+    fn reports_missing_key() {
+        let doc = parse("name = \"x\"\n").unwrap();
+        assert!(resolve(&doc, "missing").is_err());
+    }
+}

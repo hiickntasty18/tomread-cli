@@ -58,4 +58,16 @@ mod tests {
         let doc = parse("name = \"x\"\n").unwrap();
         assert!(resolve(&doc, "missing").is_err());
     }
+
+    #[test]
+    fn rejects_out_of_range_index() {
+        let doc = parse("parts = [\"a\"]\n").unwrap();
+        assert!(resolve(&doc, "parts.4").is_err());
+    }
+
+    #[test]
+    fn rejects_scalar_descent() {
+        let doc = parse("name = \"x\"\n").unwrap();
+        assert!(resolve(&doc, "name.inner").is_err());
+    }
 }
